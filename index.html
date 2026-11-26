@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Birk Rounge – Maskin- og energiteknologi, NTNU</title>
+  <meta name="description" content="Birk Rounge, masterstudent i maskin- og energiteknologi ved NTNU. Erfaring, utdanning, verv og kontakt.">
+  <meta name="theme-color" content="#E9ECEA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131918" media="(prefers-color-scheme: dark)">
+
+  <!-- Open Graph (forhåndsvisning når lenken deles) -->
+  <meta property="og:title" content="Birk Rounge">
+  <meta property="og:description" content="Masterstudent i maskin- og energiteknologi ved NTNU.">
+  <meta property="og:type" content="website">
+
+  <!-- Favicon: liten node fra prosesslinjen, laget som inline SVG -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231C2321'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%23F2B705' stroke-width='3'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Setter tema før siden tegnes, så det ikke blinker -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#innhold">Hopp til innhold</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="mark" href="#top" aria-label="Til toppen">
+        <span class="mark-node" aria-hidden="true"></span>
+        Birk Rounge
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Hovedmeny">
+        <a href="#om">Om</a>
+        <a href="#erfaring">Erfaring</a>
+        <a href="#utdanning">Utdanning</a>
+        <a href="#verv">Verv</a>
+        <a href="#ferdigheter">Ferdigheter</a>
+        <a href="#kontakt">Kontakt</a>
+      </nav>
+
+      <div class="topbar-tools">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Bytt mellom lyst og mørkt tema">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Åpne meny">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="innhold" class="page">
+    <!-- Prosesslinjen: fylles mens du scroller -->
+    <div class="flow" aria-hidden="true">
+      <div class="flow-track"></div>
+      <div class="flow-fill"></div>
+    </div>
+
+    <!-- ============ HERO ============ -->
+    <section class="hero row" id="top">
+      <div class="rail">
+        <span class="hero-status"><span class="pulse" aria-hidden="true"></span>Trondheim</span>
+      </div>
+      <span class="node node--source" aria-hidden="true"></span>
+      <div class="content">
+        <p class="hero-kicker">Masterstudent i maskin- og energiteknologi ved NTNU</p>
+        <h1 class="hero-name" id="hero-name" aria-label="Birk Rounge">
+          <span class="hero-line">Birk</span>
+          <span class="hero-line">Rounge</span>
+        </h1>
+        <p class="hero-lead">
+          20 år, fra Bærum, på andre året av masteren i Trondheim. Jeg er særlig interessert i
+          energi og prosessteknikk, og trives best når teori skal løse et praktisk problem.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn--solid" href="#kontakt">Ta kontakt</a>
+          <a class="btn btn--ghost" href="#erfaring">Se erfaring</a>
+        </div>
+
+        <dl class="spec">
+          <div><dt>Studie</dt><dd>Master, 2. år</dd></div>
+          <div><dt>Fagfelt</dt><dd>Energi og prosess</dd></div>
+          <div><dt>Karakterpoeng VGS</dt><dd class="num" data-count="57.04" data-decimals="2">57,04</dd></div>
+          <div><dt>År som trener</dt><dd class="num" data-count="5" data-suffix="+">5+</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ============ OM ============ -->
+    <section class="section" id="om" aria-labelledby="om-h">
+      <div class="row section-head">
+        <div class="rail"></div>
+        <span class="node" aria-hidden="true"></span>
+        <h2 class="content" id="om-h">Om meg</h2>
+      </div>
+      <div class="row">
+        <div class="rail"></div>
+        <span class="node node--empty" aria-hidden="true"></span>
+        <div class="content">
+          <p class="prose">
+            Jeg har erfaring med både teknisk arbeid, kundebehandling og ledelse, gjennom jobb og verv.
+            Jeg tar ansvar, følger opp og fullfører det jeg starter.
+          </p>
+          <ul class="traits">
+            <li>Strukturert og pliktoppfyllende</li>
+            <li>God gjennomføringsevne</li>
+            <li>Trives godt med ansvar</li>
+            <li>Serviceinnstilt</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ERFARING ============ -->
+    <section class="section" id="erfaring" aria-labelledby="erfaring-h">
+      <div class="row section-head">
+        <div class="rail"></div>
+        <span class="node" aria-hidden="true"></span>
+        <h2 class="content" id="erfaring-h">Erfaring</h2>
+      </div>
+
+      <article class="row entry">
+        <div class="rail"><time>Apr–aug 2025</time><time>Jun–aug 2026</time></div>
+        <span class="node node--small" aria-hidden="true"></span>
+        <div class="content">
+          <h3>Butikkmedarbeider</h3>
+          <p class="org">Birk Sport, avd. Rud</p>
+          <p>
+            Daglig kundebehandling i en butikk med høyt tempo og mange oppgaver samtidig.
+            Jeg jobbet selvstendig på tvers av virksomheten, lærte raskt og tok initiativ.
+          </p>
+          <ul class="ticks">
+            <li>Inn- og utlevering av sykler til service</li>
+            <li>Salg og veiledning av sykler og sportsutstyr</li>
+            <li>Montering og klargjøring av nye sykler</li>
+            <li>Plukking av nettordre, e-post og telefon</li>
+            <li>Selvstendig oppfølging av kunder og serviceordre</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="row entry">
+        <div class="rail"><time>2023–2025</time></div>
+        <span class="node node--small" aria-hidden="true"></span>
+        <div class="content">
+          <h3>Trener, terrengsykling</h3>
+          <p class="org">Bærum og Omegn Cykleklubb</p>
+          <p>
+            Planla og gjennomførte ukentlige treninger for barn fra 6 til 14 år, med sikkerhet i fokus.
+            Koordinerte de andre ungdomstrenerne, holdt kontakt med foreldre og la ut treninger i Spond.
+            Om vinteren planla og ledet jeg styrketrening som en del av klubbens tilbud.
+          </p>
+        </div>
+      </article>
+
+      <article class="row entry">
+        <div class="rail"><time>2020–2024</time></div>
+        <span class="node node--small" aria-hidden="true"></span>
+        <div class="content">
+          <h3>Trener, sommerskole</h3>
+          <p class="org">Bærum og Omegn Cykleklubb</p>
+          <p>
+            Aktiviserte og passet på barn fra 9 til 13 år gjennom en uke på terrengsykkelleir.
+            De siste årene var jeg hovedtrener og kontaktperson for hele uka, i dialog med foreldre og trenere.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============ UTDANNING ============ -->
+    <section class="section" id="utdanning" aria-labelledby="utdanning-h">
+      <div class="row section-head">
+        <div class="rail"></div>
+        <span class="node" aria-hidden="true"></span>
+        <h2 class="content" id="utdanning-h">Utdanning</h2>
+      </div>
+
+      <article class="row entry">
+        <div class="rail"><time>2025–nå</time></div>
+        <span class="node node--small node--live" aria-hidden="true"></span>
+        <div class="content">
+          <h3>Master i maskin- og energiteknologi</h3>
+          <p class="org">NTNU, Trondheim</p>
+        </div>
+      </article>
+
+      <article class="row entry">
+        <div class="rail"><time>2023</time></div>
+        <span class="node node--small" aria-hidden="true"></span>
+        <div class="content">
+          <h3>Aktivitetsleder, landevei og terreng</h3>
+          <p class="org">Norges Cykleforbund</p>
+        </div>
+      </article>
+
+      <article class="row entry">
+        <div class="rail"><time>2022–2025</time></div>
+        <span class="node node--small" aria-hidden="true"></span>
+        <div class="content">
+          <h3>Studiespesialisering</h3>
+          <p class="org">Nadderud videregående skole</p>
+          <p class="meta">Karakterpoeng 57,04. Orden og atferd: God.</p>
+        </div>
+      </article>
+
+      <article class="row entry">
+        <div class="rail"><time>2012–2022</time></div>
+        <span class="node node--small" aria-hidden="true"></span>
+        <div class="content">
+          <h3>Grunnskole</h3>
+          <p class="org">Eikeli barneskole og Østerås ungdomsskole</p>
+          <p class="meta">Snitt 5,5. Orden og atferd: God.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============ VERV ============ -->
+    <section class="section" id="verv" aria-labelledby="verv-h">
+      <div class="row section-head">
+        <div class="rail"></div>
+        <span class="node" aria-hidden="true"></span>
+        <h2 class="content" id="verv-h">Verv</h2>
+      </div>
+
+      <article class="row entry">
+        <div class="rail"><time>Høst 2026</time></div>
+        <span class="node node--small node--live" aria-hidden="true"></span>
+        <div class="content">
+          <h3>Referansegruppe, TMA4421 Matematikk 3B</h3>
+          <p class="org">NTNU</p>
+          <p>Gir studentenes perspektiv og tilbakemeldinger på emnets innhold og gjennomføring.</p>
+        </div>
+      </article>
+
+      <article class="row entry">
+        <div class="rail"><time>2024–2025</time></div>
+        <span class="node node--small" aria-hidden="true"></span>
+        <div class="content">
+          <h3>Økonomisjef, russestyret</h3>
+          <p class="org">Nadderud videregående skole</p>
+          <p>
+            Ansvar for økonomien bak avgangsmarkeringen for alle elevene. Skrev søknaden som ga
+            <strong class="figure">50 000 kr</strong> i støtte til skoleballet, og sto for gjennomføringen av det.
+          </p>
+        </div>
+      </article>
+
+      <article class="row entry">
+        <div class="rail"><time>2024–2025</time></div>
+        <span class="node node--small" aria-hidden="true"></span>
+        <div class="content">
+          <h3>Bandsjef, skolerevyen</h3>
+          <p class="org">Nadderud videregående skole</p>
+          <p>
+            Ledet revybandet gjennom øvinger og forestillinger, med ansvar for arrangement,
+            innstudering og samspill. Tilpasset musikken til sceneshowet, koordinerte band, skuespillere
+            og teknisk team, og spilte selv i bandet. Totalt <strong class="figure">205 timer</strong> i rollen.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============ FERDIGHETER ============ -->
+    <section class="section" id="ferdigheter" aria-labelledby="ferdigheter-h">
+      <div class="row section-head">
+        <div class="rail"></div>
+        <span class="node" aria-hidden="true"></span>
+        <h2 class="content" id="ferdigheter-h">Ferdigheter</h2>
+      </div>
+      <div class="row">
+        <div class="rail"></div>
+        <span class="node node--empty" aria-hidden="true"></span>
+        <div class="content">
+          <dl class="skills">
+            <div>
+              <dt>Språk</dt>
+              <dd>Norsk, morsmål</dd>
+              <dd>Engelsk, flytende</dd>
+            </div>
+            <div>
+              <dt>IT</dt>
+              <dd>Generell IT-kompetanse, høy</dd>
+              <dd>Microsoft Office, høy</dd>
+            </div>
+            <div>
+              <dt>Programmering</dt>
+              <dd class="tags">
+                <span>Python</span><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Webdesign</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Førerkort</dt>
+              <dd>Klasse B, siden august 2024</dd>
+              <dd>Klasse AM</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ REFERANSER ============ -->
+    <section class="section" id="referanser" aria-labelledby="ref-h">
+      <div class="row section-head">
+        <div class="rail"></div>
+        <span class="node" aria-hidden="true"></span>
+        <h2 class="content" id="ref-h">Referanser</h2>
+      </div>
+      <div class="row">
+        <div class="rail"></div>
+        <span class="node node--empty" aria-hidden="true"></span>
+        <div class="content">
+          <p class="ref"><strong>Anne Bryn</strong>, butikksjef ved Birk Sport, avd. Rud</p>
+          <p class="meta">Kontaktinformasjon oppgis på forespørsel.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ KONTAKT ============ -->
+    <section class="section contact" id="kontakt" aria-labelledby="kontakt-h">
+      <div class="row section-head">
+        <div class="rail"></div>
+        <span class="node node--sink" aria-hidden="true"></span>
+        <h2 class="content" id="kontakt-h">Kontakt</h2>
+      </div>
+      <div class="row">
+        <div class="rail"></div>
+        <span class="node node--empty" aria-hidden="true"></span>
+        <div class="content">
+          <p class="prose">Ser du etter en engasjert student til sommerjobb, prosjekt eller deltid? Send meg en e-post.</p>
+          <a class="email" href="mailto:birk.ballestad.rounge@gmail.com">birk.ballestad.rounge<wbr>@gmail.com</a>
+          <div class="contact-actions">
+            <button class="btn btn--solid" id="copy-email" type="button" data-email="birk.ballestad.rounge@gmail.com">Kopier e-post</button>
+            <button class="btn btn--ghost" type="button" onclick="window.print()">Skriv ut CV</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© <span id="year">2026</span> Birk Rounge</p>
+    <a href="#top" class="to-top">Til toppen</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+/* =========================================================
+   Birk Rounge – interaksjon
+   ========================================================= */
+(() => {
+  'use strict';
+
+  const root = document.documentElement;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* ---------- Årstall i bunnteksten ---------- */
+  const year = document.getElementById('year');
+  if (year) year.textContent = new Date().getFullYear();
+
+  /* ---------- Tema (lyst / mørkt) ---------- */
+  const themeBtn = document.getElementById('theme-toggle');
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+  const currentTheme = () =>
+    root.dataset.theme || (systemDark.matches ? 'dark' : 'light');
+
+  const syncThemeColor = () => {
+    const bg = getComputedStyle(root).getPropertyValue('--paper').trim();
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', bg));
+  };
+
+  themeBtn?.addEventListener('click', () => {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    syncThemeColor();
+  });
+  if (root.dataset.theme) syncThemeColor();
+
+  /* ---------- Mobilmeny ---------- */
+  const menuBtn = document.getElementById('menu-toggle');
+  const nav = document.getElementById('nav');
+
+  const setMenu = open => {
+    nav.classList.toggle('is-open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Lukk meny' : 'Åpne meny');
+  };
+  menuBtn?.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
+  nav?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+      setMenu(false);
+      menuBtn.focus();
+    }
+  });
+
+  /* ---------- Hero-navnet: bokstaver som reagerer på markøren ---------- */
+  const heroName = document.getElementById('hero-name');
+  const letters = [];
+  if (heroName) {
+    let i = 0;
+    heroName.querySelectorAll('.hero-line').forEach(line => {
+      const text = line.textContent;
+      line.textContent = '';
+      line.setAttribute('aria-hidden', 'true');
+      for (const char of text) {
+        const span = document.createElement('span');
+        span.className = 'ch';
+        span.textContent = char;
+        span.style.setProperty('--i', i++);
+        line.appendChild(span);
+        letters.push(span);
+      }
+    });
+  }
+
+  if (finePointer && !reduceMotion && letters.length) {
+    const hero = document.querySelector('.hero');
+    const RADIUS = 240;
+    let px = 0, py = 0, ticking = false;
+
+    const update = () => {
+      ticking = false;
+      letters.forEach(l => {
+        const r = l.getBoundingClientRect();
+        const dx = px - (r.left + r.width / 2);
+        const dy = py - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy);
+        const k = Math.max(0, 1 - d / RADIUS);   // 1 nær markøren, 0 langt unna
+        const e = k * k * (3 - 2 * k);           // myk overgang
+        // Nær markøren blir bokstaven tynnere og bredere
+        l.style.setProperty('--w', Math.round(760 - e * 520));
+        l.style.setProperty('--wd', Math.round(85 + e * 15));
+        l.classList.toggle('is-hot', e > 0.55);
+      });
+    };
+
+    hero.addEventListener('pointermove', e => {
+      px = e.clientX; py = e.clientY;
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    });
+    hero.addEventListener('pointerleave', () => {
+      letters.forEach(l => {
+        l.style.removeProperty('--w');
+        l.style.removeProperty('--wd');
+        l.classList.remove('is-hot');
+      });
+    });
+  }
+
+  /* ---------- Prosesslinjen ---------- */
+  const page = document.querySelector('.page');
+  const flow = document.querySelector('.flow');
+  const source = document.querySelector('.node--source');
+  const sink = document.querySelector('.node--sink');
+  const nodes = [...document.querySelectorAll('.node:not(.node--empty)')];
+  const topbar = document.querySelector('.topbar');
+  const navLinks = [...document.querySelectorAll('.nav a')];
+  const sections = navLinks
+    .map(a => document.querySelector(a.getAttribute('href')))
+    .filter(Boolean);
+
+  let geo = { top: 0, len: 0, pageTop: 0, nodeY: [] };
+
+  // Posisjon i forhold til .page, uavhengig av scroll
+  const yIn = (el, pageRect) => {
+    const r = el.getBoundingClientRect();
+    return r.top + r.height / 2 - pageRect.top;
+  };
+
+  const measure = () => {
+    if (!page || !source || !sink) return;
+    const pr = page.getBoundingClientRect();
+    const top = yIn(source, pr);
+    const bottom = yIn(sink, pr);
+    geo = {
+      top,
+      len: Math.max(0, bottom - top),
+      pageTop: pr.top + window.scrollY,
+      nodeY: nodes.map(n => yIn(n, pr) - top)
+    };
+    flow.style.setProperty('--flow-top', `${top}px`);
+    flow.style.setProperty('--flow-len', `${geo.len}px`);
+    nodes.forEach((n, i) => {
+      const t = geo.len ? Math.min(1, Math.max(0, geo.nodeY[i] / geo.len)) : 0;
+      n.style.setProperty('--t', t.toFixed(3));
+    });
+    onScroll();
+  };
+
+  let scrollTicking = false;
+  const onScroll = () => {
+    scrollTicking = false;
+    const y = window.scrollY;
+    const vh = window.innerHeight;
+
+    // Linjen fylles frem til 60 % ned i vinduet
+    const anchor = y + vh * 0.6 - geo.pageTop - geo.top;
+    const atBottom = y + vh >= document.documentElement.scrollHeight - 4;
+    const fill = atBottom ? geo.len : Math.min(geo.len, Math.max(0, anchor));
+    flow?.style.setProperty('--flow-fill', `${fill}px`);
+
+    nodes.forEach((n, i) => n.classList.toggle('is-lit', geo.nodeY[i] <= fill + 1));
+
+    topbar?.classList.toggle('is-scrolled', y > 8);
+
+    // Aktiv lenke i menyen
+    let active = null;
+    sections.forEach(s => {
+      if (s.getBoundingClientRect().top <= vh * 0.35) active = s.id;
+    });
+    if (atBottom && sections.length) active = sections[sections.length - 1].id;
+    navLinks.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === `#${active}`));
+  };
+
+  window.addEventListener('scroll', () => {
+    if (!scrollTicking) { scrollTicking = true; requestAnimationFrame(onScroll); }
+  }, { passive: true });
+
+  window.addEventListener('resize', measure);
+  if ('ResizeObserver' in window && page) new ResizeObserver(measure).observe(page);
+  document.fonts?.ready.then(measure);
+  window.addEventListener('load', measure);
+  measure();
+
+  /* ---------- Nøkkeltall som teller opp ---------- */
+  const fmt = (v, dec) =>
+    v.toLocaleString('nb-NO', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+
+  const countUp = el => {
+    const end = parseFloat(el.dataset.count);
+    const dec = parseInt(el.dataset.decimals || '0', 10);
+    const suffix = el.dataset.suffix || '';
+    if (reduceMotion) return;
+    const dur = 1400;
+    const t0 = performance.now();
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 4);
+      el.textContent = fmt(end * eased, dec) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  const counters = document.querySelectorAll('[data-count]');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          countUp(entry.target);
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.6 });
+    counters.forEach(c => io.observe(c));
+  }
+
+  /* ---------- Kopier e-post ---------- */
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  const showToast = msg => {
+    toast.textContent = msg;
+    toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2400);
+  };
+
+  const copyBtn = document.getElementById('copy-email');
+  copyBtn?.addEventListener('click', async () => {
+    const email = copyBtn.dataset.email;
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch (e) {
+      // Reserveløsning for eldre nettlesere
+      const ta = document.createElement('textarea');
+      ta.value = email;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    const original = copyBtn.textContent;
+    copyBtn.textContent = 'Kopiert';
+    showToast('E-post kopiert til utklippstavlen');
+    setTimeout(() => (copyBtn.textContent = original), 2000);
+  });
+
+  /* ---------- Liten hilsen til de som åpner konsollen ---------- */
+  console.log(
+    '%cHei! 👋%c\nSiden er bygget fra bunnen med HTML, CSS og JavaScript.\nbirk.ballestad.rounge@gmail.com',
+    'font: 700 20px system-ui; color: #E39B0B;',
+    'font: 13px system-ui; color: inherit;'
+  );
+})();

@@ -104,6 +104,84 @@
     });
   }
 
+  /* ---------- Karakterer: søyler og snitt ---------- */
+  const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+  const POINTS = { A: 5, B: 4, C: 3, D: 2, E: 1 };
+  const nb = (v, d = 2) => v.toLocaleString('nb-NO', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  const gradeRows = [...document.querySelectorAll('.grades-table tr[data-sp]')];
+  if (gradeRows.length) {
+    let credits = 0, myPts = 0, mySp = 0, courseSum = 0, courseSp = 0;
+
+    gradeRows.forEach(tr => {
+      const sp = parseFloat(tr.dataset.sp) || 0;
+      const grade = tr.dataset.grade;
+      credits += sp;
+      if (POINTS[grade]) { myPts += POINTS[grade] * sp; mySp += sp; }
+
+      if (!tr.dataset.dist) return;
+      const dist = tr.dataset.dist.split(',').map(Number);
+      const total = dist.reduce((a, b) => a + b, 0) || 1;
+      const max = Math.max(...dist) || 1;
+
+      // Snittet for alle som har tatt emnet
+      const mean = dist.reduce((a, p, i) => a + p * (5 - i), 0) / total;
+      courseSum += mean * sp; courseSp += sp;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'bars is-waiting';
+      wrap.setAttribute('role', 'img');
+      wrap.setAttribute('aria-label',
+        'Karakterfordeling: ' + LETTERS.map((l, i) => `${l} ${dist[i]} %`).join(', ') + `. Min karakter: ${grade}.`);
+
+      LETTERS.forEach((l, i) => {
+        const bar = document.createElement('span');
+        bar.className = 'bar' + (l === grade ? ' is-mine' : '');
+        bar.dataset.p = `${l}: ${dist[i]} %`;
+        const fill = document.createElement('i');
+        fill.style.setProperty('--h', (dist[i] / max).toFixed(3));
+        fill.style.setProperty('--n', i);
+        bar.appendChild(fill);
+        wrap.appendChild(bar);
+      });
+      LETTERS.forEach(l => {
+        const lab = document.createElement('span');
+        lab.className = 'bar-label' + (l === grade ? ' is-mine' : '');
+        lab.textContent = l;
+        lab.setAttribute('aria-hidden', 'true');
+        wrap.appendChild(lab);
+      });
+      tr.querySelector('.dist').appendChild(wrap);
+    });
+
+    const set = (key, text) => {
+      const el = document.querySelector(`[data-g="${key}"]`);
+      if (el) el.textContent = text;
+    };
+    const myMean = mySp ? myPts / mySp : 0;
+    const letter = LETTERS[5 - Math.round(myMean)] || '';
+    set('credits', nb(credits, credits % 1 ? 1 : 0));
+    const meanEl = document.querySelector('[data-g="mean"]');
+    if (meanEl) meanEl.innerHTML = `${nb(myMean)}<small>${letter}</small>`;
+    set('course-mean', courseSp ? nb(courseSum / courseSp) : '–');
+
+    // Søylene vokser frem første gang tabellen kommer til syne
+    const charts = document.querySelectorAll('.bars');
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      charts.forEach(c => c.classList.remove('is-waiting'));
+    } else {
+      const bio = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            e.target.classList.remove('is-waiting');
+            bio.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.8 });
+      charts.forEach(c => bio.observe(c));
+    }
+  }
+
   /* ---------- Prosesslinjen ---------- */
   const page = document.querySelector('.page');
   const flow = document.querySelector('.flow');
@@ -112,8 +190,10 @@
   const nodes = [...document.querySelectorAll('.node:not(.node--empty)')];
   const topbar = document.querySelector('.topbar');
   const navLinks = [...document.querySelectorAll('.nav a')];
+  // Bare lenker til seksjoner på denne siden (ikke index.html#… fra referansesiden)
   const sections = navLinks
-    .map(a => document.querySelector(a.getAttribute('href')))
+    .filter(a => a.getAttribute('href').startsWith('#'))
+    .map(a => document.getElementById(a.getAttribute('href').slice(1)))
     .filter(Boolean);
 
   let geo = { top: 0, len: 0, pageTop: 0, nodeY: [] };

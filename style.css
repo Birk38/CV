@@ -975,7 +975,7 @@ h2 {
   border-style: dashed;
 }
 
-.dist { width: 6.75rem; }
+.dist { width: 8rem; }
 .dist-none {
   display: block;
   text-align: right;
@@ -991,7 +991,7 @@ h2 {
 
 .bars {
   display: grid;
-  grid-template-columns: repeat(5, 12px);
+  grid-template-columns: repeat(6, 12px);
   gap: 0 6px;
   justify-content: end;
 }
@@ -1014,6 +1014,25 @@ h2 {
   transition-delay: calc(var(--n, 0) * 50ms);
 }
 .bar.is-mine i { background: var(--heat); }
+
+/* F skilles fra de beståtte karakterene: litt luft og skravert søyle */
+.bar--fail { margin-left: 4px; }
+.bar--fail i {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--graphite) 70%, transparent) 0 2.5px,
+    color-mix(in oklab, var(--graphite) 22%, transparent) 2.5px 5px
+  );
+}
+/* Siste søyle: boblen henger mot venstre så den ikke kuttes i kanten */
+.bars .bar--fail::after { left: auto; right: -2px; transform: translateY(4px); }
+.bars .bar--fail:hover::after { transform: translateY(0); }
+.bar--fail.is-mine i { background: var(--heat); box-shadow: none; }
+.bars .bar-label:last-child { margin-left: 4px; }
+
+/* Ingen data (bare fem tall oppgitt) */
+.bar.is-empty i { background: none; box-shadow: none; border-bottom: 1.5px dotted var(--graphite); min-height: 0; height: 0; }
+.bar-label.is-empty { opacity: .45; }
 .bars.is-waiting .bar i { --grow: 0; }
 
 .bar-label {
@@ -1215,8 +1234,8 @@ h2 {
   .spec--grades dd.num { font-size: 1.4rem; }
 
   .grade { width: 3.25rem; }
-  .dist { width: 5.25rem; }
-  .bars { grid-template-columns: repeat(5, 9px); gap: 0 4px; }
+  .dist { width: 6rem; }
+  .bars { grid-template-columns: repeat(6, 9px); gap: 0 4px; }
   .bar { height: 28px; }
   .letter-hero .rail { padding-bottom: 1rem; }
 }

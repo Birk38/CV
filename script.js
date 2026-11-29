@@ -104,10 +104,18 @@
     });
   }
 
-  /* ---------- Karakterer: søyler og snitt ---------- */
-  const LETTERS = ['A', 'B', 'C', 'D', 'E'];
-  const POINTS = { A: 5, B: 4, C: 3, D: 2, E: 1 };
+  /* ---------- Karakterer: søyler og snitt ----------
+     data-dist i index.html: tall for A,B,C,D,E,F i den rekkefølgen.
+     Du kan bruke prosent eller antall studenter, prosentene regnes ut her.
+     Gir du bare fem tall (A–E), vises F som «ingen data». */
+  const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const POINTS = { A: 5, B: 4, C: 3, D: 2, E: 1 };   // F teller ikke i snittet
   const nb = (v, d = 2) => v.toLocaleString('nb-NO', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pct = (v, total) => {
+    if (v == null) return 'ingen data';
+    const p = v / total * 100;
+    return p > 0 && p < 1 ? 'under 1 %' : `${Math.round(p)} %`;
+  };
 
   const gradeRows = [...document.querySelectorAll('.grades-table tr[data-sp]')];
   if (gradeRows.length) {
@@ -116,37 +124,43 @@
     gradeRows.forEach(tr => {
       const sp = parseFloat(tr.dataset.sp) || 0;
       const grade = tr.dataset.grade;
-      credits += sp;
+      if (grade !== 'F') credits += sp;                 // stryk gir ikke studiepoeng
       if (POINTS[grade]) { myPts += POINTS[grade] * sp; mySp += sp; }
 
       if (!tr.dataset.dist) return;
-      const dist = tr.dataset.dist.split(',').map(Number);
-      const total = dist.reduce((a, b) => a + b, 0) || 1;
-      const max = Math.max(...dist) || 1;
+      const raw = tr.dataset.dist.split(',').map(v => v.trim() === '' ? NaN : Number(v));
+      // Seks plasser, A–F. Manglende verdier blir null (= ingen data).
+      const dist = LETTERS.map((_, i) => Number.isFinite(raw[i]) ? raw[i] : null);
+      const vals = dist.map(v => v ?? 0);
+      const total = vals.reduce((a, b) => a + b, 0) || 1;
+      const max = Math.max(...vals) || 1;
 
-      // Snittet for alle som har tatt emnet
-      const mean = dist.reduce((a, p, i) => a + p * (5 - i), 0) / total;
-      courseSum += mean * sp; courseSp += sp;
+      // Snittet for alle som besto emnet (A–E), samme regel som for mitt snitt
+      const passed = vals.slice(0, 5).reduce((a, b) => a + b, 0);
+      if (passed) {
+        const mean = vals.slice(0, 5).reduce((a, p, i) => a + p * (5 - i), 0) / passed;
+        courseSum += mean * sp; courseSp += sp;
+      }
 
       const wrap = document.createElement('div');
       wrap.className = 'bars is-waiting';
       wrap.setAttribute('role', 'img');
       wrap.setAttribute('aria-label',
-        'Karakterfordeling: ' + LETTERS.map((l, i) => `${l} ${dist[i]} %`).join(', ') + `. Min karakter: ${grade}.`);
+        'Karakterfordeling: ' + LETTERS.map((l, i) => `${l} ${pct(dist[i], total)}`).join(', ') + `. Min karakter: ${grade}.`);
 
       LETTERS.forEach((l, i) => {
         const bar = document.createElement('span');
-        bar.className = 'bar' + (l === grade ? ' is-mine' : '');
-        bar.dataset.p = `${l}: ${dist[i]} %`;
+        bar.className = 'bar' + (l === 'F' ? ' bar--fail' : '') + (l === grade ? ' is-mine' : '') + (dist[i] == null ? ' is-empty' : '');
+        bar.dataset.p = `${l}: ${pct(dist[i], total)}`;
         const fill = document.createElement('i');
-        fill.style.setProperty('--h', (dist[i] / max).toFixed(3));
+        fill.style.setProperty('--h', (vals[i] / max).toFixed(3));
         fill.style.setProperty('--n', i);
         bar.appendChild(fill);
         wrap.appendChild(bar);
       });
-      LETTERS.forEach(l => {
+      LETTERS.forEach((l, i) => {
         const lab = document.createElement('span');
-        lab.className = 'bar-label' + (l === grade ? ' is-mine' : '');
+        lab.className = 'bar-label' + (l === grade ? ' is-mine' : '') + (dist[i] == null ? ' is-empty' : '');
         lab.textContent = l;
         lab.setAttribute('aria-hidden', 'true');
         wrap.appendChild(lab);
@@ -159,7 +173,7 @@
       if (el) el.textContent = text;
     };
     const myMean = mySp ? myPts / mySp : 0;
-    const letter = LETTERS[5 - Math.round(myMean)] || '';
+    const letter = myMean ? LETTERS[5 - Math.round(myMean)] : '';
     set('credits', nb(credits, credits % 1 ? 1 : 0));
     const meanEl = document.querySelector('[data-g="mean"]');
     if (meanEl) meanEl.innerHTML = `${nb(myMean)}<small>${letter}</small>`;

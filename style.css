@@ -1065,6 +1065,86 @@ h2 {
 }
 .bar:hover::after { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---------- Sammenleggbar karakterliste ----------
+   Lukket: bare de første radene vises, med en fade nederst.
+   Åpen: knappen blir «sticky» og følger bunnen av skjermen
+   så lenge du er inne i tabellen. */
+.grades-clip { position: relative; }
+.grades-collapse.is-clipped .grades-clip { overflow: hidden; }
+.grades-collapse.is-ready .grades-clip { transition: max-height .6s var(--ease); }
+
+.grades-clip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--fade, 4rem);
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--paper) 0%, transparent), var(--paper) 92%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .4s var(--ease);
+}
+.grades-collapse.is-collapsed .grades-clip::after { opacity: 1; }
+
+.grades-toggle-bar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  padding-top: .9rem;
+  pointer-events: none;   /* bare selve knappen tar imot klikk */
+}
+.grades-toggle-bar[hidden] { display: none; }
+.grades-collapse.is-collapsed .grades-toggle-bar { margin-top: -1.25rem; }
+.grades-collapse.is-expanded .grades-toggle-bar {
+  position: sticky;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
+.grades-toggle {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .6rem .95rem .6rem 1.15rem;
+  font: inherit;
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color .25s var(--ease), color .25s var(--ease),
+              box-shadow .3s var(--ease), transform .2s var(--ease);
+}
+.grades-toggle:hover { background: var(--heat); color: #1C2321; }
+.grades-toggle:active { transform: translateY(1px); }
+.grades-toggle-count {
+  color: var(--graphite);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.grades-toggle-count:empty { display: none; }
+.grades-toggle:hover .grades-toggle-count { color: inherit; }
+.grades-toggle svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .4s var(--ease);
+}
+.grades-collapse.is-expanded .grades-toggle svg { transform: rotate(180deg); }
+.grades-collapse.is-expanded .grades-toggle {
+  box-shadow: 0 10px 28px -12px rgb(0 0 0 / .45), 0 0 0 4px color-mix(in oklab, var(--paper) 70%, transparent);
+}
+
 .grades-legend {
   display: flex;
   align-items: center;
@@ -1235,6 +1315,9 @@ h2 {
 
   .grade { width: 3.25rem; }
   .dist { width: 6rem; }
+  /* Lange emnenavn («differensialligninger») skal brytes i stedet for å skyve tabellen ut av skjermen */
+  .grades-toggle-terms { display: none; }
+  .grades-table tr:not(.term) th { padding-right: .6rem; hyphens: auto; overflow-wrap: anywhere; }
   .bars { grid-template-columns: repeat(6, 9px); gap: 0 4px; }
   .bar { height: 28px; }
   .letter-hero .rail { padding-bottom: 1rem; }
@@ -1249,6 +1332,8 @@ h2 {
   .bar.is-mine i { background: #000 !important; }
   .bar i { background: #bbb !important; --grow: 1 !important; transform: none !important; }
   .grades-table tr { break-inside: avoid; }
+  .grades-clip { max-height: none !important; overflow: visible !important; }
+  .grades-clip::after, .grades-toggle-bar { display: none !important; }
   .letter-title { font-size: 28pt; }
   .letter-body p, .letter-body .letter-lead { font-size: 11pt; }
   .letter-body mark { background: none; font-weight: 600; }

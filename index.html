@@ -223,6 +223,10 @@
               <div><dt>Snitt for alle i de samme emnene</dt><dd class="num" data-g="course-mean">3,25</dd></div>
             </dl>
 
+            <!-- Listen skjules bak en knapp når den blir lang (styres av script.js).
+                 Uten JavaScript vises hele tabellen som vanlig. -->
+            <div class="grades-collapse" id="grades-collapse">
+            <div class="grades-clip" id="grades-clip">
             <table class="grades-table">
               <caption class="sr-only">Karakterer fra NTNU med karakterfordeling for hvert emne</caption>
               <thead class="sr-only">
@@ -298,6 +302,15 @@
               </tr>
               </tbody>
             </table>
+            </div>
+            <div class="grades-toggle-bar" hidden>
+              <button class="grades-toggle" id="grades-toggle" type="button" aria-expanded="true" aria-controls="grades-clip">
+                <span class="grades-toggle-label">Skjul karakterer</span>
+                <span class="grades-toggle-count"></span>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>
+              </button>
+            </div>
+            </div>
 
             <p class="grades-legend">
               <span class="legend-swatch" aria-hidden="true"></span>

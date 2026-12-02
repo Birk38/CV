@@ -177,6 +177,13 @@
     set('credits', nb(credits, credits % 1 ? 1 : 0));
     const meanEl = document.querySelector('[data-g="mean"]');
     if (meanEl) meanEl.innerHTML = `${nb(myMean)}<small>${letter}</small>`;
+    // Snittet øverst på siden: samme tall og bokstav, og teller opp som de andre nøkkeltallene
+    const heroMean = document.querySelector('[data-g="hero-mean"]');
+    if (heroMean && myMean) {
+      heroMean.dataset.count = myMean;
+      heroMean.dataset.letter = letter;
+      heroMean.innerHTML = `${nb(myMean)}<small>${letter}</small>`;
+    }
     set('course-mean', courseSp ? nb(courseSum / courseSp) : '–');
 
     // Søylene vokser frem første gang tabellen kommer til syne
@@ -366,13 +373,14 @@
     const end = parseFloat(el.dataset.count);
     const dec = parseInt(el.dataset.decimals || '0', 10);
     const suffix = el.dataset.suffix || '';
+    const letter = el.dataset.letter ? `<small>${el.dataset.letter}</small>` : '';
     if (reduceMotion) return;
     const dur = 1400;
     const t0 = performance.now();
     const step = now => {
       const p = Math.min(1, (now - t0) / dur);
       const eased = 1 - Math.pow(1 - p, 4);
-      el.textContent = fmt(end * eased, dec) + suffix;
+      el.innerHTML = fmt(end * eased, dec) + suffix + letter;
       if (p < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);

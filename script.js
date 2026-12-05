@@ -207,22 +207,33 @@
      Når det er minst MIN_ROWS emner, vises bare de første PREVIEW_ROWS
      (den siste toner ut). Knappen åpner hele listen, og når den er åpen
      følger «Skjul»-knappen bunnen av skjermen (position: sticky i CSS). */
-  const gradesBox = document.getElementById('grades-collapse');
-  const gradesClip = document.getElementById('grades-clip');
-  const gradesToggle = document.getElementById('grades-toggle');
-  const MIN_ROWS = 7;
-  const PREVIEW_ROWS = 4;
-  const courseRows = gradesClip ? [...gradesClip.querySelectorAll('tbody tr:not(.term)')] : [];
+  const setupCollapse = gradesBox => {
+    const gradesClip = gradesBox.querySelector('.grades-clip');
+    const gradesToggle = gradesBox.querySelector('.grades-toggle');
+    if (!gradesClip || !gradesToggle) return;
+    // data-preview: antall rader som vises når listen er lukket (0 = alt skjult)
+    const PREVIEW_ROWS = parseInt(gradesBox.dataset.preview ?? '4', 10);
+    const MIN_ROWS = PREVIEW_ROWS === 0 ? 1 : 7;
+    const unit = gradesBox.dataset.unit || 'emner';
+    const labelOpen = gradesBox.dataset.labelOpen || 'Skjul karakterer';
+    const labelClosed = gradesBox.dataset.labelClosed || 'Vis alle karakterer';
+    const courseRows = [...gradesClip.querySelectorAll('tbody tr:not(.term)')];
+    if (courseRows.length < MIN_ROWS) return;
 
-  if (gradesBox && gradesClip && gradesToggle && courseRows.length >= MIN_ROWS) {
     const label = gradesToggle.querySelector('.grades-toggle-label');
     const count = gradesToggle.querySelector('.grades-toggle-count');
     const terms = gradesClip.querySelectorAll('tbody').length;
-    const countHTML = `${courseRows.length} emner<span class="grades-toggle-terms"> · ${terms} ${terms === 1 ? 'semester' : 'semestre'}</span>`;
+    const countHTML = `${courseRows.length} ${unit}<span class="grades-toggle-terms"> · ${terms} ${terms === 1 ? 'semester' : 'år'}</span>`;
     let open = true;
+
+    // Radene toner inn én etter én når en helt skjult liste åpnes
+    if (PREVIEW_ROWS === 0) {
+      gradesClip.querySelectorAll('tbody tr').forEach((tr, i) => tr.style.setProperty('--i', Math.min(i, 14)));
+    }
 
     // Høyden som vises når listen er lukket: til bunnen av rad nr. PREVIEW_ROWS
     const previewHeight = () => {
+      if (PREVIEW_ROWS === 0) return 0;
       const last = courseRows[PREVIEW_ROWS - 1];
       const top = gradesClip.getBoundingClientRect().top;
       const r = last.getBoundingClientRect();
@@ -239,7 +250,7 @@
       gradesBox.classList.toggle('is-expanded', open);
       gradesBox.classList.add('is-clipped');
       gradesToggle.setAttribute('aria-expanded', String(open));
-      label.textContent = open ? 'Skjul karakterer' : 'Vis alle karakterer';
+      label.textContent = open ? labelOpen : labelClosed;
       count.innerHTML = open ? '' : countHTML;
       gradesClip.inert = !open;   // skjulte rader skal ikke kunne nås med tab
 
@@ -268,7 +279,7 @@
         const bar = document.querySelector('.topbar');
         const headerH = bar ? bar.offsetHeight : 0;
         if (gradesBox.getBoundingClientRect().top < headerH) {
-          const anchor = document.getElementById('karakterer') || gradesBox;
+          const anchor = gradesBox.closest('.grades') || gradesBox;
           const target = window.scrollY + anchor.getBoundingClientRect().top - headerH - 16;
           window.scrollTo({ top: target, behavior: reduceMotion ? 'auto' : 'smooth' });
         }
@@ -286,7 +297,8 @@
     gradesBox.querySelector('.grades-toggle-bar').hidden = false;
     apply(false, false);
     requestAnimationFrame(() => requestAnimationFrame(() => gradesBox.classList.add('is-ready')));
-  }
+  };
+  document.querySelectorAll('.grades-collapse').forEach(setupCollapse);
 
   /* ---------- Prosesslinjen ---------- */
   const page = document.querySelector('.page');

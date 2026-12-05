@@ -223,7 +223,7 @@
     const label = gradesToggle.querySelector('.grades-toggle-label');
     const count = gradesToggle.querySelector('.grades-toggle-count');
     const terms = gradesClip.querySelectorAll('tbody').length;
-    const countHTML = `${courseRows.length} ${unit}<span class="grades-toggle-terms"> · ${terms} ${terms === 1 ? 'semester' : 'år'}</span>`;
+    const countHTML = `${courseRows.length} ${unit}<span class="grades-toggle-terms"> · ${terms} ${terms === 1 ? 'semester' : 'semester'}</span>`;
     let open = true;
 
     // Radene toner inn én etter én når en helt skjult liste åpnes

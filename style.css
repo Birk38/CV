@@ -736,6 +736,12 @@ h2 {
   .spec > div:nth-child(n+3) { border-top: 1px solid var(--rule); margin-top: .9rem; }
 }
 
+/* Sju menypunkter: litt trangere mellom lenkene på mellomstore skjermer */
+@media (min-width: 721px) and (max-width: 900px) {
+  .nav { gap: 0; }
+  .nav a { padding: .4rem .45rem; font-size: .8125rem; }
+}
+
 @media (max-width: 720px) {
   :root { --line: 1.75rem; --rail: 0px; }
 
